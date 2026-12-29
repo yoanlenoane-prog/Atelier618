@@ -16,6 +16,20 @@ export function emptyInfo(numero: number): ProjectInfo {
   };
 }
 
+/** Informations proposées à la création d'un projet : l'agence est pré-remplie, tout reste modifiable. */
+export function infoNouveauProjet(numero: number): ProjectInfo {
+  return {
+    ...emptyInfo(numero),
+    architecte: 'Atelier618 Architectes',
+    coordArchitecte: {
+      rue: '69 rue de Tréguier',
+      codePostal: '22300',
+      ville: 'LANNION',
+      email: 'contact@atelier618.bzh',
+    },
+  };
+}
+
 export function newProject(info: ProjectInfo, blocs: Bloc[] = []): Project {
   const now = Date.now();
   return {

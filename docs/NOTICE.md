@@ -48,8 +48,9 @@ Faites la connexion Google sur chaque appareil (téléphone et ordinateur) : vou
 ## 2. Créer un projet
 
 1. Sur l’écran d’accueil, cliquez sur **+ Nouveau projet**.
-2. Saisissez le nom, l’adresse (rue, code postal, ville), le client, les dates de début et de fin prévisionnelle.
-3. Laissez cochée la case **structure type** pour partir de Gros œuvre / Second œuvre / Finitions (modifiable ensuite).
+2. Remplissez les encarts **Projet** (nom, rue, code postal, ville), **Maîtrise d’ouvrage** et **Architecte** (pré-rempli avec l’agence, modifiable). Aucun champ n’est obligatoire.
+3. Cliquez sur **Suivant**, puis renseignez le **Chantier** : maître d’œuvre, dates et statut. **Précédent** permet de revenir en arrière sans rien perdre.
+4. Laissez cochée la case **structure type** pour partir de Gros œuvre / Second œuvre / Finitions (modifiable ensuite), puis cliquez sur **Créer le projet**.
 
 Un dossier `ChantierApp / 01 - Nom du projet` est créé automatiquement dans votre Drive, avec les sous-dossiers **Projet, Plans, Photos, Documents, Comptes rendus**.
 

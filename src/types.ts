@@ -229,6 +229,17 @@ export interface DriveFolders {
   dossiersSupprimes?: string[];
 }
 
+/** Coordonnées d'un intervenant principal (maîtrise d'ouvrage, architecte). Tout est facultatif. */
+export interface Coordonnees {
+  /** Personne morale (société, SCI, collectivité…). */
+  societe?: string;
+  rue?: string;
+  codePostal?: string;
+  ville?: string;
+  telephone?: string;
+  email?: string;
+}
+
 export interface ProjectInfo {
   nom: string;
   numero: number;
@@ -242,6 +253,9 @@ export interface ProjectInfo {
   architecte: string;
   maitreOuvrage: string;
   maitreOeuvre: string;
+  /** Absents sur les anciens projets. */
+  coordMaitreOuvrage?: Coordonnees;
+  coordArchitecte?: Coordonnees;
   dateDebut?: ISODate;
   dateFinPrevue?: ISODate;
   description: string;
