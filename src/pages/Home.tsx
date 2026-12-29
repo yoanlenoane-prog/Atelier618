@@ -4,13 +4,13 @@ import { href, navigate } from '../router';
 import { avancementProjet, isOpen, sousBlocsEnRetard } from '../lib/planning';
 import { fmt } from '../lib/dates';
 import { PROJECT_STATUS_LABEL } from '../lib/labels';
-import { blocsFromModele, emptyInfo, newProject } from '../lib/factory';
+import { blocsFromModele, infoNouveauProjet, newProject } from '../lib/factory';
 import { createSample } from '../lib/sample';
 import { Modal, Progress, toast, useToday } from '../components/ui';
 import { IconPlus, IconTrash } from '../components/Icons';
 import { SyncPill } from '../components/SyncPill';
 import { Logo } from '../components/Logo';
-import { InfoFields, supprimerProjet } from './ProjectInfo';
+import { EncartChantier, EncartsProjet, supprimerProjet } from './ProjectInfo';
 import type { ProjectInfo } from '../types';
 
 
@@ -118,11 +118,11 @@ export function Home() {
 
 function NewProject({ numero, onClose }: { numero: number; onClose: () => void }) {
   const store = useStore();
-  const [info, setInfo] = useState<ProjectInfo>(emptyInfo(numero));
+  const [info, setInfo] = useState<ProjectInfo>(() => infoNouveauProjet(numero));
+  const [etape, setEtape] = useState<1 | 2>(1);
   const [modele, setModele] = useState(true);
   const submit = async () => {
-    if (!info.nom.trim()) return toast('Indiquez le nom du projet');
-    const p = newProject({ ...info, nom: info.nom.trim() }, modele ? blocsFromModele() : []);
+    const p = newProject({ ...info, nom: info.nom.trim() || 'Sans nom' }, modele ? blocsFromModele() : []);
     await store.create(p);
     onClose();
     navigate(`/p/${p.id}`);
@@ -133,19 +133,34 @@ function NewProject({ numero, onClose }: { numero: number; onClose: () => void }
       onClose={onClose}
       size="lg"
       footer={
-        <>
-          <button className="btn ghost" onClick={onClose}>Annuler</button>
-          <button className="btn" onClick={submit}>Créer le projet</button>
-        </>
+        etape === 1 ? (
+          <>
+            <button className="btn ghost" onClick={onClose}>Annuler</button>
+            <button className="btn" onClick={() => setEtape(2)}>Suivant</button>
+          </>
+        ) : (
+          <>
+            <button className="btn ghost" onClick={() => setEtape(1)}>Précédent</button>
+            <button className="btn" onClick={submit}>Créer le projet</button>
+          </>
+        )
       }
     >
-      <div className="stack">
-        <InfoFields info={info} onChange={setInfo} compact />
-        <label className="check">
-          <input type="checkbox" checked={modele} onChange={(e) => setModele(e.target.checked)} />
-          Pré-remplir la structure type (Gros œuvre / Second œuvre / Finitions)
-        </label>
-      </div>
+      {etape === 1 ? (
+        <div className="encarts">
+          <EncartsProjet info={info} onChange={setInfo} creation />
+        </div>
+      ) : (
+        <div className="stack">
+          <div className="encarts">
+            <EncartChantier info={info} onChange={setInfo} creation />
+          </div>
+          <label className="check">
+            <input type="checkbox" checked={modele} onChange={(e) => setModele(e.target.checked)} />
+            Pré-remplir la structure type (Gros œuvre / Second œuvre / Finitions)
+          </label>
+        </div>
+      )}
     </Modal>
   );
 }

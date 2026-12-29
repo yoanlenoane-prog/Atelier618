@@ -50,7 +50,7 @@ export function Dashboard({ p }: { p: Project }) {
       <div className="row between wrap">
         <div>
           <div className="eyebrow">Projet {String(p.info.numero).padStart(2, '0')} · {PROJECT_STATUS_LABEL[p.info.statut]}</div>
-          <div className="muted small">{[p.info.adresse, p.info.client].filter(Boolean).join(' — ')}</div>
+          <div className="muted small">{[p.info.adresse, p.info.client || p.info.maitreOuvrage].filter(Boolean).join(' — ')}</div>
         </div>
       </div>
 

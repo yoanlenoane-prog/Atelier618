@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import type { Project, ProjectInfo } from '../types';
+import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import type { Coordonnees, Project, ProjectInfo } from '../types';
 import { useStore } from '../store';
 import { navigate } from '../router';
 import { PROJECT_STATUS } from '../lib/labels';
@@ -21,44 +21,74 @@ export async function supprimerProjet(store: ReturnType<typeof useStore>, p: Pro
   return true;
 }
 
-export function InfoFields({ info, onChange, compact }: { info: ProjectInfo; onChange: (i: ProjectInfo) => void; compact?: boolean }) {
-  const set = <K extends keyof ProjectInfo>(k: K, v: ProjectInfo[K]) => onChange({ ...info, [k]: v });
-  const txt = (k: keyof ProjectInfo, label: string, full = false) => (
-    <label className={'f' + (full ? ' full' : '')}>
-      {label}
-      <input type="text" value={(info[k] as string) || ''} onChange={(e) => set(k, e.target.value as any)} />
-    </label>
-  );
-  const adresse = champsAdresse(info);
-  const champAdresse = (k: keyof ChampsAdresse, label: string, full = false) => (
-    <label className={'f' + (full ? ' full' : '')}>
-      {label}
-      <input type="text" inputMode={k === 'codePostal' ? 'numeric' : undefined} value={adresse[k]} onChange={(e) => onChange(avecAdresse(info, { [k]: e.target.value }))} />
-    </label>
-  );
+type FormProps = { info: ProjectInfo; onChange: (i: ProjectInfo) => void };
+
+function Champ({ label, value, onChange, full, ...input }: { label: string; value?: string; onChange: (v: string) => void; full?: boolean } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
   return (
-    <div className="form-grid">
-      <label className="f full">
-        Nom du projet
-        <input type="text" value={info.nom} autoFocus={compact} placeholder="ex. Maison Dupont" onChange={(e) => set('nom', e.target.value)} />
-      </label>
-      {champAdresse('rue', 'Rue', true)}
+    <label className={'f' + (full ? ' full' : '')}>
+      {label}
+      <input type="text" {...input} value={value || ''} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  );
+}
+
+function ChampsRueVille({ rue, codePostal, ville, onChange }: Partial<ChampsAdresse> & { onChange: (m: Partial<ChampsAdresse>) => void }) {
+  return (
+    <>
+      <Champ label="Rue" full value={rue} onChange={(v) => onChange({ rue: v })} />
       <div className="full cp-ville">
-        {champAdresse('codePostal', 'Code postal')}
-        {champAdresse('ville', 'Ville')}
+        <Champ label="Code postal" inputMode="numeric" value={codePostal} onChange={(v) => onChange({ codePostal: v })} />
+        <Champ label="Ville" value={ville} onChange={(v) => onChange({ ville: v })} />
       </div>
-      {txt('client', 'Client')}
-      {txt('architecte', 'Architecte')}
-      {txt('maitreOuvrage', 'Maître d’ouvrage')}
-      {txt('maitreOeuvre', 'Maître d’œuvre')}
-      <label className="f">
-        Début du chantier
-        <input type="date" value={info.dateDebut || ''} onChange={(e) => set('dateDebut', e.target.value || undefined)} />
-      </label>
-      <label className="f">
-        Fin prévisionnelle
-        <input type="date" value={info.dateFinPrevue || ''} onChange={(e) => set('dateFinPrevue', e.target.value || undefined)} />
-      </label>
+    </>
+  );
+}
+
+function Encart({ titre, large, children }: { titre: string; large?: boolean; children: ReactNode }) {
+  return (
+    <section className={'encart' + (large ? ' large' : '')} aria-label={titre}>
+      <h3>{titre}</h3>
+      <div className="form-grid">{children}</div>
+    </section>
+  );
+}
+
+/** Encarts « Projet », « Maîtrise d'ouvrage » et « Architecte ». Aucun champ n'est obligatoire. */
+export function EncartsProjet({ info, onChange, creation }: FormProps & { creation?: boolean }) {
+  const mo = info.coordMaitreOuvrage || {};
+  const archi = info.coordArchitecte || {};
+  const setMo = (m: Partial<Coordonnees>) => onChange({ ...info, coordMaitreOuvrage: { ...mo, ...m } });
+  const setArchi = (m: Partial<Coordonnees>) => onChange({ ...info, coordArchitecte: { ...archi, ...m } });
+  return (
+    <>
+      <Encart titre="Projet" large>
+        <Champ label="Nom du projet" full autoFocus={creation} placeholder="ex. Maison Dupont" value={info.nom} onChange={(nom) => onChange({ ...info, nom })} />
+        <ChampsRueVille {...champsAdresse(info)} onChange={(m) => onChange(avecAdresse(info, m))} />
+      </Encart>
+      <Encart titre="Maîtrise d’ouvrage">
+        <Champ label="Nom" full value={info.maitreOuvrage} onChange={(maitreOuvrage) => onChange({ ...info, maitreOuvrage })} />
+        <Champ label="Personne morale" full placeholder="ex. SCI, société, commune…" value={mo.societe} onChange={(societe) => setMo({ societe })} />
+        <ChampsRueVille {...mo} onChange={setMo} />
+        <Champ label="Téléphone" full type="tel" value={mo.telephone} onChange={(telephone) => setMo({ telephone })} />
+        <Champ label="Mail" full type="email" value={mo.email} onChange={(email) => setMo({ email })} />
+      </Encart>
+      <Encart titre="Architecte">
+        <Champ label="Nom" full value={info.architecte} onChange={(architecte) => onChange({ ...info, architecte })} />
+        <ChampsRueVille {...archi} onChange={setArchi} />
+        <Champ label="Mail" full type="email" value={archi.email} onChange={(email) => setArchi({ email })} />
+      </Encart>
+    </>
+  );
+}
+
+/** Encart « Chantier » : maître d'œuvre, dates, statut. */
+export function EncartChantier({ info, onChange, creation }: FormProps & { creation?: boolean }) {
+  const set = <K extends keyof ProjectInfo>(k: K, v: ProjectInfo[K]) => onChange({ ...info, [k]: v });
+  return (
+    <Encart titre="Chantier" large>
+      <Champ label="Maître d’œuvre" full value={info.maitreOeuvre} onChange={(v) => set('maitreOeuvre', v)} />
+      <Champ label="Début du chantier" type="date" value={info.dateDebut} onChange={(v) => set('dateDebut', v || undefined)} />
+      <Champ label="Fin prévisionnelle" type="date" value={info.dateFinPrevue} onChange={(v) => set('dateFinPrevue', v || undefined)} />
       <label className="f">
         Statut
         <select value={info.statut} onChange={(e) => set('statut', e.target.value as ProjectInfo['statut'])}>
@@ -71,13 +101,15 @@ export function InfoFields({ info, onChange, compact }: { info: ProjectInfo; onC
         N° de projet
         <input type="number" min={1} value={info.numero} onChange={(e) => set('numero', Math.max(1, Number(e.target.value) || 1))} />
       </label>
-      {!compact && (
+      {/* Ancien champ « Client » (remplacé par la maîtrise d'ouvrage) : visible seulement s'il était rempli. */}
+      {!creation && info.client && <Champ label="Client" value={info.client} onChange={(v) => set('client', v)} />}
+      {!creation && (
         <label className="f full">
           Description
           <textarea value={info.description} onChange={(e) => set('description', e.target.value)} />
         </label>
       )}
-    </div>
+    </Encart>
   );
 }
 
@@ -114,7 +146,10 @@ export function ProjectInfoPage({ p }: { p: Project }) {
     <div className="stack lg">
       <div className="card">
         <h2>Informations générales</h2>
-        <InfoFields info={info} onChange={setInfo} />
+        <div className="encarts">
+          <EncartsProjet info={info} onChange={setInfo} />
+          <EncartChantier info={info} onChange={setInfo} />
+        </div>
       </div>
 
       <div className="card">
