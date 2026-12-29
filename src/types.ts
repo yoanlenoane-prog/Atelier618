@@ -232,7 +232,12 @@ export interface DriveFolders {
 export interface ProjectInfo {
   nom: string;
   numero: number;
+  /** Adresse complète sur une ligne, recomposée à partir de rue / codePostal / ville (voir lib/adresse). */
   adresse: string;
+  /** Absents sur les anciens projets. */
+  rue?: string;
+  codePostal?: string;
+  ville?: string;
   client: string;
   architecte: string;
   maitreOuvrage: string;

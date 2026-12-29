@@ -3,6 +3,7 @@ import type { Project, ProjectInfo } from '../types';
 import { useStore } from '../store';
 import { navigate } from '../router';
 import { PROJECT_STATUS } from '../lib/labels';
+import { avecAdresse, champsAdresse, type ChampsAdresse } from '../lib/adresse';
 import { uid } from '../lib/ids';
 import { folderLink } from '../lib/drive';
 import { toast } from '../components/ui';
@@ -28,13 +29,24 @@ export function InfoFields({ info, onChange, compact }: { info: ProjectInfo; onC
       <input type="text" value={(info[k] as string) || ''} onChange={(e) => set(k, e.target.value as any)} />
     </label>
   );
+  const adresse = champsAdresse(info);
+  const champAdresse = (k: keyof ChampsAdresse, label: string, full = false) => (
+    <label className={'f' + (full ? ' full' : '')}>
+      {label}
+      <input type="text" inputMode={k === 'codePostal' ? 'numeric' : undefined} value={adresse[k]} onChange={(e) => onChange(avecAdresse(info, { [k]: e.target.value }))} />
+    </label>
+  );
   return (
     <div className="form-grid">
       <label className="f full">
         Nom du projet
         <input type="text" value={info.nom} autoFocus={compact} placeholder="ex. Maison Dupont" onChange={(e) => set('nom', e.target.value)} />
       </label>
-      {txt('adresse', 'Adresse', true)}
+      {champAdresse('rue', 'Rue', true)}
+      <div className="full cp-ville">
+        {champAdresse('codePostal', 'Code postal')}
+        {champAdresse('ville', 'Ville')}
+      </div>
       {txt('client', 'Client')}
       {txt('architecte', 'Architecte')}
       {txt('maitreOuvrage', 'Maître d’ouvrage')}
