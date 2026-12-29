@@ -133,6 +133,7 @@ function NewProject({ numero, onClose }: { numero: number; onClose: () => void }
     <Modal
       title={info.maitreOuvrage.trim() || 'Nouveau projet'}
       onClose={onClose}
+      saisie
       size="lg"
       footer={
         etape === 1 ? (

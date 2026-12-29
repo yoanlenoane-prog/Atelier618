@@ -69,6 +69,7 @@ export function SousBlocModal({ p, sousBlocId, onClose }: { p: Project; sousBloc
 
   return (
     <Modal
+      saisie
       title={
         <>
           <span className="muted" style={{ fontSize: 16 }}>{codeSousBloc(p, sb.id)} · {bloc.nom}</span>

@@ -241,6 +241,7 @@ function ImportPlan({ p, onClose }: { p: Project; onClose: () => void }) {
 
   return (
     <Modal
+      saisie
       title="Importer un plan"
       onClose={onClose}
       footer={

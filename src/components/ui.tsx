@@ -2,18 +2,22 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react
 import { miseAJourDisponible, surMiseAJour } from '../lib/miseAJour';
 import { IconClose } from './Icons';
 
-export function Modal({ title, onClose, children, footer, size }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'lg' }) {
+/**
+ * Fenêtre. « saisie » : contient un formulaire non enregistré ; un clic à côté ou la touche Échap
+ * ne la ferme pas, pour ne pas perdre ce qui a été rempli.
+ */
+export function Modal({ title, onClose, children, footer, size, saisie }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'lg'; saisie?: boolean }) {
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && !saisie && onClose();
     window.addEventListener('keydown', k);
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', k);
       document.body.style.overflow = '';
     };
-  }, [onClose]);
+  }, [onClose, saisie]);
   return (
-    <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="modal-bg" onMouseDown={(e) => !saisie && e.target === e.currentTarget && onClose()}>
       <div className={'modal ' + (size || '')} role="dialog" aria-modal>
         <header>
           <h2>{title}</h2>
