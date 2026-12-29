@@ -15,6 +15,6 @@ describe('coordonnées dans le compte rendu', () => {
     expect(lignesMaitreOuvrage({ ...emptyInfo(1), coordMaitreOuvrage: { societe: 'Mme Dupont' } })).toEqual(['Mme Dupont']);
   });
   it('architecte pré-rempli', () => {
-    expect(lignesArchitecte(infoNouveauProjet(1))).toEqual(['Atelier618 Architectes', '69 rue de Tréguier, 22300 LANNION', 'contact@atelier618.bzh']);
+    expect(lignesArchitecte(infoNouveauProjet(1))).toEqual(['Atelier 618 Architectes', '69 rue de Tréguier, 22300 LANNION', '02 96 37 67 82 · contact@atelier618.bzh']);
   });
 });

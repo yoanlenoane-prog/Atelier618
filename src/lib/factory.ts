@@ -20,11 +20,12 @@ export function emptyInfo(numero: number): ProjectInfo {
 export function infoNouveauProjet(numero: number): ProjectInfo {
   return {
     ...emptyInfo(numero),
-    architecte: 'Atelier618 Architectes',
+    architecte: 'Atelier 618 Architectes',
     coordArchitecte: {
       rue: '69 rue de Tréguier',
       codePostal: '22300',
       ville: 'LANNION',
+      telephone: '02 96 37 67 82',
       email: 'contact@atelier618.bzh',
     },
   };
