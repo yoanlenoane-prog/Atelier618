@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { miseAJourDisponible, surMiseAJour } from '../lib/miseAJour';
 import { IconClose } from './Icons';
 
 export function Modal({ title, onClose, children, footer, size }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: 'lg' }) {
@@ -45,6 +46,20 @@ export function ToastHost() {
     };
   }, []);
   return msg ? <div className="toast">{msg}</div> : null;
+}
+
+/** Bandeau « Nouvelle version disponible » : c'est l'utilisateur qui choisit quand recharger. */
+export function MiseAJourBandeau() {
+  const dispo = useSyncExternalStore(surMiseAJour, miseAJourDisponible);
+  const [masque, setMasque] = useState(false);
+  if (!dispo || masque) return null;
+  return (
+    <div className="maj" role="status">
+      <span>Nouvelle version disponible. Enregistrez votre saisie en cours avant de mettre à jour.</span>
+      <button className="btn sand sm" onClick={() => window.location.reload()}>Mettre à jour</button>
+      <button className="maj-plus-tard" onClick={() => setMasque(true)}>Plus tard</button>
+    </div>
+  );
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
