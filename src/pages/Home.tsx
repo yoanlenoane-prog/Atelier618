@@ -129,7 +129,7 @@ function NewProject({ numero, onClose }: { numero: number; onClose: () => void }
   };
   return (
     <Modal
-      title="Nouveau projet"
+      title={info.maitreOuvrage.trim() ? `Projet ${info.maitreOuvrage.trim()}` : 'Nouveau projet'}
       onClose={onClose}
       size="lg"
       footer={
