@@ -214,6 +214,8 @@ Menu **Comptes rendus → Nouveau compte rendu**.
 6. Cochez ou décochez **Inclure le paragraphe « Planning — points de vigilance »** selon que vous voulez faire apparaître les retards du planning dans le compte rendu.
 7. Pour un compte rendu d’**avancement**, la case **Afficher le planning (Gantt) des tâches des entreprises concernées** ajoute un extrait du Gantt (prévu / réel) limité à ces entreprises (toutes si « Chantier » est coché).
 
+La case **Afficher les coordonnées du maître d’ouvrage et de l’architecte** ajoute en tête du compte rendu les informations saisies dans le projet (statut, personne, adresse, téléphone, mail). Elle est cochée pour les nouveaux comptes rendus ; seules les informations remplies apparaissent.
+
 L’**image du projet** (perspective, photo — à choisir dans **Informations**, enregistrée dès qu’elle est choisie) s’affiche en haut à droite du compte rendu, à côté des informations du projet.
 8. Onglet **Aperçu** pour relire.
 

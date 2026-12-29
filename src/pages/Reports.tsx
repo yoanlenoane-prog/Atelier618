@@ -27,6 +27,7 @@ export function Reports({ p }: { p: Project }) {
         type: last?.type || 'avancement',
         concernes: last?.concernes ? [...last.concernes] : [CR_CHANTIER],
         afficherAvancement: last?.afficherAvancement ?? true,
+        afficherCoordonnees: last?.afficherCoordonnees ?? true,
         // Avec l'annuaire, les présents se cochent ; sinon liste libre pré-remplie comme avant
         presents: last?.convoques?.length ? [...last.convoques] : last?.presents ? [...last.presents] : undefined,
         participants: p.info.contacts?.length

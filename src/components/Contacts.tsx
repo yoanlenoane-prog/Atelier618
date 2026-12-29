@@ -1,4 +1,5 @@
 import type { Contact, Project } from '../types';
+import { personneComplete } from '../lib/coordonnees';
 import { uid } from '../lib/ids';
 import { CONTACT_CATEGORIE } from '../lib/labels';
 import { IconPlus, IconTrash } from './Icons';
@@ -18,8 +19,8 @@ export function contactsSuggeres(p: Project, existants: Contact[]): Contact[] {
       out.push(nouveauContact(c));
     }
   };
-  if (p.info.architecte) add({ categorie: 'agence', societe: p.info.architecte });
-  if (p.info.maitreOuvrage) add({ categorie: 'client', societe: p.info.maitreOuvrage });
+  if (p.info.architecte) add({ categorie: 'agence', societe: p.info.architecte, tel: p.info.coordArchitecte?.telephone, email: p.info.coordArchitecte?.email });
+  if (p.info.maitreOuvrage) add({ categorie: 'client', societe: p.info.maitreOuvrage, nom: personneComplete(p.info.coordMaitreOuvrage), tel: p.info.coordMaitreOuvrage?.telephone, email: p.info.coordMaitreOuvrage?.email });
   else if (p.info.client) add({ categorie: 'client', societe: p.info.client });
   for (const e of p.info.entreprises) if (e.nom) add({ categorie: 'entreprise', societe: e.nom, nom: e.contact && !/[0-9@]/.test(e.contact) ? e.contact : '' });
   return out;
