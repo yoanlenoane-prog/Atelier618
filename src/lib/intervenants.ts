@@ -79,7 +79,8 @@ export const adresseDe = (c: { rue?: string; codePostal?: string; ville?: string
 
 /**
  * Choix du rôle d'un intervenant. Pour la maîtrise d'ouvrage et l'architecte, une fiche encore vide
- * reprend ce qui a déjà été saisi dans le projet.
+ * reprend ce qui a déjà été saisi dans le projet, sauf le mail et le téléphone : ici, ce sont ceux,
+ * personnels, du contact chantier.
  */
 export function avecRole(i: IntervenantProjet, role: string, info: ProjectInfo): IntervenantProjet {
   const vide = !i.nom && !i.rue && !i.codePostal && !i.ville && !i.contact && !i.email && !i.telephone;
@@ -88,7 +89,7 @@ export function avecRole(i: IntervenantProjet, role: string, info: ProjectInfo):
   return {
     ...i, role,
     nom: role === ROLE_MO ? info.maitreOuvrage : info.architecte,
-    rue: c.rue, codePostal: c.codePostal, ville: c.ville, email: c.email, telephone: c.telephone,
+    rue: c.rue, codePostal: c.codePostal, ville: c.ville,
     contact: personneComplete(c) || undefined,
   };
 }
