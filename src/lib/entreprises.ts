@@ -1,4 +1,5 @@
 import type { Bloc, ISODate, Observation, Project, SousBloc } from '../types';
+import { adresseDe, libelleLot } from './intervenants';
 import { analyseSousBloc, isOpen, type TaskAnalysis } from './planning';
 
 /** Clé de comparaison d'un nom d'entreprise (casse et espaces ignorés). */
@@ -9,6 +10,9 @@ export interface FicheEntreprise {
   nom: string;
   lot?: string;
   contact?: string;
+  adresse?: string;
+  telephone?: string;
+  email?: string;
   /** Tâches (sous-blocs) attribuées à l'entreprise. */
   lots: { bloc: Bloc; sb: SousBloc; a: TaskAnalysis }[];
   /** Tâches non terminées en retard (démarrage ou fin). */
@@ -37,7 +41,14 @@ export function entreprisesDuProjet(p: Project, auj: ISODate): FicheEntreprise[]
   };
   for (const e of p.info.entreprises) {
     const f = fiche(e.nom);
-    if (f) Object.assign(f, { nom: e.nom.trim(), lot: e.lot, contact: e.contact });
+    if (!f) continue;
+    // Une même entreprise peut avoir plusieurs lots
+    f.nom = e.nom.trim();
+    f.lot = [f.lot, libelleLot(e)].filter(Boolean).join(', ') || undefined;
+    f.contact ||= e.contact;
+    f.adresse ||= adresseDe(e) || undefined;
+    f.telephone ||= e.telephone;
+    f.email ||= e.email;
   }
   for (const bloc of p.blocs)
     for (const sb of bloc.sousBlocs) {
@@ -90,7 +101,7 @@ export function entreprisesProposees(p: Project, cochees: string[] = []): { nom:
     vus.add(k);
     out.push({ nom: nom!.trim(), detail });
   };
-  for (const e of p.info.entreprises) add(e.nom, e.lot);
+  for (const e of p.info.entreprises) add(e.nom, libelleLot(e) || undefined);
   for (const b of p.blocs) for (const t of b.sousBlocs) add(t.entreprise, 'planning');
   for (const c of cochees) add(c);
   return out;

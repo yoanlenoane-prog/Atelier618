@@ -49,14 +49,17 @@ Faites la connexion Google sur chaque appareil (téléphone et ordinateur) : vou
 
 1. Sur l’écran d’accueil, cliquez sur **+ Nouveau projet**.
 2. Remplissez les encarts **Projet** (nom, rue, code postal, ville), **Maîtrise d’ouvrage** et **Architecte** (pré-rempli avec l’agence, modifiable). Aucun champ n’est obligatoire.
-3. Cliquez sur **Suivant**, puis renseignez le **Chantier** : maître d’œuvre, dates et statut. **Précédent** permet de revenir en arrière sans rien perdre.
+3. Cliquez sur **Suivant**. **Précédent** permet de revenir en arrière sans rien perdre.
+   - **Intervenants** : **Nouvel intervenant**, puis choisissez-le dans la liste (géomètre, bureau d’études…) ou **Autre intervenant…** pour en saisir un nouveau.
+   - **Entreprises** : **Ajouter un lot**, puis choisissez le n° (0 à 30) et la dénomination, ou **Autre dénomination…**, et renseignez l’entreprise.
+   - Les intervenants et dénominations ajoutés sont ensuite proposés dans tous vos projets.
 4. Laissez cochée la case **structure type** pour partir de Gros œuvre / Second œuvre / Finitions (modifiable ensuite), puis cliquez sur **Créer le projet**.
 
 Un dossier `ChantierApp / 01 - Nom du projet` est créé automatiquement dans votre Drive, avec les sous-dossiers **Projet, Plans, Photos, Documents, Comptes rendus**.
 
 > Pour découvrir l’application, cliquez sur **Charger un projet exemple** (visible tant que vous n’avez aucun projet).
 
-Les informations (maître d’ouvrage, maître d’œuvre, entreprises, statut…) se modifient dans **Informations**. C’est aussi là que vous pouvez supprimer un projet (son dossier Drive part à la corbeille, récupérable 30 jours).
+Toutes ces informations, ainsi que les **dates du chantier**, le **statut** et le **n° de projet**, se modifient dans **Informations**. C’est aussi là que vous pouvez supprimer un projet (son dossier Drive part à la corbeille, récupérable 30 jours).
 
 
 ### Supprimer un projet
@@ -214,7 +217,7 @@ Menu **Comptes rendus → Nouveau compte rendu**.
 6. Cochez ou décochez **Inclure le paragraphe « Planning — points de vigilance »** selon que vous voulez faire apparaître les retards du planning dans le compte rendu.
 7. Pour un compte rendu d’**avancement**, la case **Afficher le planning (Gantt) des tâches des entreprises concernées** ajoute un extrait du Gantt (prévu / réel) limité à ces entreprises (toutes si « Chantier » est coché).
 
-La case **Afficher les coordonnées du maître d’ouvrage et de l’architecte** ajoute en tête du compte rendu les informations saisies dans le projet (statut, personne, adresse, téléphone, mail). Elle est cochée pour les nouveaux comptes rendus ; seules les informations remplies apparaissent.
+La case **Afficher les coordonnées du maître d’ouvrage et de l’architecte** ajoute en tête du compte rendu les informations saisies dans le projet (statut, personne, adresse, téléphone, mail). Elle est cochée pour les nouveaux comptes rendus ; seules les informations remplies apparaissent. La case **Afficher la liste des intervenants et des entreprises** ajoute un tableau avec leurs coordonnées.
 
 L’**image du projet** (perspective, photo — à choisir dans **Informations**, enregistrée dès qu’elle est choisie) s’affiche en haut à droite du compte rendu, à côté des informations du projet.
 8. Onglet **Aperçu** pour relire.

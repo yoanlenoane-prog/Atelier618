@@ -132,6 +132,8 @@ export interface CompteRendu {
   afficherAvancement?: boolean;
   /** Afficher les coordonnées du maître d'ouvrage et de l'architecte (non par défaut sur les anciens CR). */
   afficherCoordonnees?: boolean;
+  /** Afficher la liste des intervenants et des entreprises (non par défaut). */
+  afficherIntervenants?: boolean;
   meteo?: string;
   notesGenerales?: string;
   /** Texte libre saisi sous chaque rubrique (clé = id du bloc ou du sous-bloc). */
@@ -208,11 +210,33 @@ export interface Intemperie {
   jours?: number;
 }
 
+/** Entreprise du chantier, avec son lot. */
 export interface Intervenant {
   id: string;
   nom: string;
+  /** Dénomination du lot (« Gros œuvre »). */
   lot?: string;
+  /** N° du lot, de 0 à 30. */
+  numeroLot?: number;
   contact?: string;
+  rue?: string;
+  codePostal?: string;
+  ville?: string;
+  email?: string;
+  telephone?: string;
+}
+
+/** Intervenant hors entreprises : bureau d'études, géomètre, économiste… */
+export interface IntervenantProjet {
+  id: string;
+  role: string;
+  nom: string;
+  contact?: string;
+  rue?: string;
+  codePostal?: string;
+  ville?: string;
+  email?: string;
+  telephone?: string;
 }
 
 export interface DriveFolders {
@@ -268,6 +292,8 @@ export interface ProjectInfo {
   description: string;
   statut: ProjectStatus;
   entreprises: Intervenant[];
+  /** Absent sur les anciens projets. */
+  intervenants?: IntervenantProjet[];
   /** Annuaire des personnes (présentes aux réunions, convoquées…). */
   contacts?: Contact[];
   /** Image du projet (perspective, photo), affichée en haut des comptes rendus. */
