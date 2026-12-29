@@ -4,6 +4,7 @@ import { useStore } from '../store';
 import { navigate } from '../router';
 import { PROJECT_STATUS } from '../lib/labels';
 import { avecAdresse, champsAdresse, type ChampsAdresse } from '../lib/adresse';
+import { personneNom } from '../lib/coordonnees';
 import { uid } from '../lib/ids';
 import { folderLink } from '../lib/drive';
 import { toast } from '../components/ui';
@@ -44,9 +45,18 @@ function ChampsRueVille({ rue, codePostal, ville, onChange }: Partial<ChampsAdre
   );
 }
 
-function Encart({ titre, large, children }: { titre: string; large?: boolean; children: ReactNode }) {
+function ChampsTelMail({ telephone, email, onChange }: Coordonnees & { onChange: (m: Partial<Coordonnees>) => void }) {
   return (
-    <section className={'encart' + (large ? ' large' : '')} aria-label={titre}>
+    <div className="full paire">
+      <Champ label="Téléphone" type="tel" value={telephone} onChange={(v) => onChange({ telephone: v })} />
+      <Champ label="Mail" type="email" value={email} onChange={(v) => onChange({ email: v })} />
+    </div>
+  );
+}
+
+function Encart({ titre, children }: { titre: string; children: ReactNode }) {
+  return (
+    <section className="encart" aria-label={titre}>
       <h3>{titre}</h3>
       <div className="form-grid">{children}</div>
     </section>
@@ -61,21 +71,24 @@ export function EncartsProjet({ info, onChange, creation }: FormProps & { creati
   const setArchi = (m: Partial<Coordonnees>) => onChange({ ...info, coordArchitecte: { ...archi, ...m } });
   return (
     <>
-      <Encart titre="Projet" large>
+      <Encart titre="Projet">
         <Champ label="Nom du projet" full autoFocus={creation} placeholder="ex. Maison Dupont" value={info.nom} onChange={(nom) => onChange({ ...info, nom })} />
         <ChampsRueVille {...champsAdresse(info)} onChange={(m) => onChange(avecAdresse(info, m))} />
       </Encart>
       <Encart titre="Maîtrise d’ouvrage">
         <Champ label="Nom" full value={info.maitreOuvrage} onChange={(maitreOuvrage) => onChange({ ...info, maitreOuvrage })} />
-        <Champ label="Personne morale" full placeholder="ex. SCI, société, commune…" value={mo.societe} onChange={(societe) => setMo({ societe })} />
+        <Champ label="Statut" full placeholder="ex. particulier, SCI, société, commune…" value={mo.statut} onChange={(statut) => setMo({ statut })} />
+        <div className="full paire">
+          <Champ label="Personne morale : nom" value={personneNom(mo)} onChange={(v) => setMo({ personneNom: v })} />
+          <Champ label="Personne morale : prénom" value={mo.personnePrenom} onChange={(personnePrenom) => setMo({ personnePrenom })} />
+        </div>
         <ChampsRueVille {...mo} onChange={setMo} />
-        <Champ label="Téléphone" full type="tel" value={mo.telephone} onChange={(telephone) => setMo({ telephone })} />
-        <Champ label="Mail" full type="email" value={mo.email} onChange={(email) => setMo({ email })} />
+        <ChampsTelMail {...mo} onChange={setMo} />
       </Encart>
       <Encart titre="Architecte">
         <Champ label="Nom" full value={info.architecte} onChange={(architecte) => onChange({ ...info, architecte })} />
         <ChampsRueVille {...archi} onChange={setArchi} />
-        <Champ label="Mail" full type="email" value={archi.email} onChange={(email) => setArchi({ email })} />
+        <ChampsTelMail {...archi} onChange={setArchi} />
       </Encart>
     </>
   );
@@ -85,7 +98,7 @@ export function EncartsProjet({ info, onChange, creation }: FormProps & { creati
 export function EncartChantier({ info, onChange, creation }: FormProps & { creation?: boolean }) {
   const set = <K extends keyof ProjectInfo>(k: K, v: ProjectInfo[K]) => onChange({ ...info, [k]: v });
   return (
-    <Encart titre="Chantier" large>
+    <Encart titre="Chantier">
       <Champ label="Maître d’œuvre" full value={info.maitreOeuvre} onChange={(v) => set('maitreOeuvre', v)} />
       <Champ label="Début du chantier" type="date" value={info.dateDebut} onChange={(v) => set('dateDebut', v || undefined)} />
       <Champ label="Fin prévisionnelle" type="date" value={info.dateFinPrevue} onChange={(v) => set('dateFinPrevue', v || undefined)} />

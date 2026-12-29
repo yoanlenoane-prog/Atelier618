@@ -1,3 +1,4 @@
+import { lignesArchitecte, lignesMaitreOuvrage } from '../lib/coordonnees';
 import type { CompteRendu, Contact, Observation, Project } from '../types';
 import { fmt, fmtLong } from '../lib/dates';
 import { CONTACT_CATEGORIE, OBS_STATUS_LABEL, REPORT_TYPE_LABEL, crConcernesLabel, crParticipants } from '../lib/labels';
@@ -84,6 +85,9 @@ export function ReportDocument({ p, cr, auj }: { p: Project; cr: CompteRendu; au
   const joursArret = intemperies.reduce((n, i) => n + (i.jours || 0), 0);
   const refDate = cr.date <= auj ? cr.date : auj;
   const ganttEntreprises = (cr.type || 'avancement') === 'avancement' && cr.inclureGanttEntreprises !== false && tachesConcernees(p, cr).length > 0;
+  // Coordonnées complètes si la case est cochée ; sinon, seulement le nom du maître d'ouvrage
+  const mo = cr.afficherCoordonnees ? lignesMaitreOuvrage(p.info).join('\n') : p.info.maitreOuvrage;
+  const archi = cr.afficherCoordonnees ? lignesArchitecte(p.info).join('\n') : '';
   const rdv = cr.prochaineVisite ? `${fmtLong(cr.prochaineVisite)}${cr.prochaineHeure ? ` à ${cr.prochaineHeure}` : ''}` : '';
 
   return (
@@ -106,7 +110,8 @@ export function ReportDocument({ p, cr, auj }: { p: Project; cr: CompteRendu; au
       <div className="r-top">
       <dl className="r-meta">
         {p.info.adresse && (<><dt>Adresse</dt><dd>{p.info.adresse}</dd></>)}
-        {p.info.maitreOuvrage && (<><dt>Maître d’ouvrage</dt><dd>{p.info.maitreOuvrage}</dd></>)}
+        {mo && (<><dt>Maître d’ouvrage</dt><dd>{mo}</dd></>)}
+        {archi && (<><dt>Architecte</dt><dd>{archi}</dd></>)}
         {p.info.maitreOeuvre && (<><dt>Maître d’œuvre</dt><dd>{p.info.maitreOeuvre}</dd></>)}
         <dt>Objet</dt><dd>{REPORT_TYPE_LABEL[cr.type || 'avancement']}</dd>
         {concernes && (<><dt>Concerne</dt><dd>{concernes}</dd></>)}

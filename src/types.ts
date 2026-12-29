@@ -130,6 +130,8 @@ export interface CompteRendu {
   participants: string;
   /** Afficher l'avancement estimé (oui par défaut). */
   afficherAvancement?: boolean;
+  /** Afficher les coordonnées du maître d'ouvrage et de l'architecte (non par défaut sur les anciens CR). */
+  afficherCoordonnees?: boolean;
   meteo?: string;
   notesGenerales?: string;
   /** Texte libre saisi sous chaque rubrique (clé = id du bloc ou du sous-bloc). */
@@ -231,7 +233,12 @@ export interface DriveFolders {
 
 /** Coordonnées d'un intervenant principal (maîtrise d'ouvrage, architecte). Tout est facultatif. */
 export interface Coordonnees {
-  /** Personne morale (société, SCI, collectivité…). */
+  /** Statut du maître d'ouvrage (particulier, SCI, commune…), saisie libre. */
+  statut?: string;
+  /** « Personne morale » du maître d'ouvrage : nom et prénom. */
+  personneNom?: string;
+  personnePrenom?: string;
+  /** Ancien champ « Personne morale » en une ligne, repris dans personneNom. */
   societe?: string;
   rue?: string;
   codePostal?: string;

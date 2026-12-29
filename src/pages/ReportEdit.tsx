@@ -227,6 +227,10 @@ export function ReportEdit({ p, reportId }: { p: Project; reportId: string }) {
               <input type="checkbox" checked={cr.afficherAvancement !== false} onChange={(e) => set('afficherAvancement', e.target.checked)} />
               Afficher l’avancement estimé
             </label>
+            <label className="check" style={{ marginTop: 8 }}>
+              <input type="checkbox" checked={!!cr.afficherCoordonnees} onChange={(e) => set('afficherCoordonnees', e.target.checked)} />
+              Afficher les coordonnées du maître d’ouvrage et de l’architecte
+            </label>
             {type === 'avancement' && (
               <label className="check" style={{ marginTop: 8 }}>
                 <input type="checkbox" checked={cr.inclureGanttEntreprises !== false} onChange={(e) => set('inclureGanttEntreprises', e.target.checked)} />
