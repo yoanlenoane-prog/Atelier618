@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useStore } from './store';
 import { href, useRoute } from './router';
-import { ToastHost } from './components/ui';
+import { MiseAJourBandeau, ToastHost } from './components/ui';
 import { accent } from './lib/theme';
 import {
   IconBack, IconDash, IconDocs, IconGantt, IconHelp, IconHome, IconObs, IconPlan, IconPlus, IconReport, IconSearch, IconSettings, IconStructure, IconInfo, IconCompany,
@@ -177,6 +177,7 @@ export function App() {
           <a href={href('/reglages')}><IconSettings /> Réglages</a>
         </nav>
       )}
+      <MiseAJourBandeau />
       <ToastHost />
     </div>
   );

@@ -25,7 +25,7 @@ L’application est hébergée gratuitement sur GitHub Pages :
 
 **https://yoanlenoane-prog.github.io/Atelier618/**
 
-Elle se met à jour automatiquement à chaque modification du projet. Vos données ne sont pas sur ce site : elles restent sur vos appareils et dans votre Google Drive.
+Quand une nouvelle version est en ligne, un bandeau **Nouvelle version disponible** apparaît : enregistrez votre saisie, puis cliquez sur **Mettre à jour**. Vos données ne sont pas sur ce site : elles restent sur vos appareils et dans votre Google Drive.
 
 ### Connecter l’application
 

@@ -19,16 +19,26 @@ const VERSION = 'atelier618-${version}';
 const PRECACHE = ${JSON.stringify(precache)};
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  // « no-cache » : ne jamais reprendre une page périmée gardée par le navigateur
+  const reqs = PRECACHE.map((f) => new Request(f, { cache: 'no-cache' }));
+  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(reqs)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
+  // La version précédente est conservée : une page encore ouverte (ou gardée par le navigateur)
+  // y retrouve ses fichiers, qui n'existent plus sur le site. Sans elle : écran blanc.
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => {
+        const anciennes = keys.filter((k) => k.startsWith('atelier618-') && k !== VERSION).sort();
+        return Promise.all(anciennes.slice(0, -1).map((k) => caches.delete(k)));
+      })
       .then(() => self.clients.claim())
   );
 });
+
+// Fichier en cache : version actuelle d'abord, puis la précédente
+const enCache = (req) => caches.open(VERSION).then((c) => c.match(req)).then((hit) => hit || caches.match(req));
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
@@ -36,11 +46,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Google Drive / OAuth : jamais mis en cache
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => caches.match('index.html')));
+    event.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => enCache('index.html')));
     return;
   }
   event.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+    enCache(req).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       return res;
     }))
