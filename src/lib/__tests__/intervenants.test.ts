@@ -18,6 +18,8 @@ describe('intervenants et lots', () => {
   it('choisir « Architecte » reprend la page précédente, sans écraser une saisie', () => {
     const info = infoNouveauProjet(1);
     expect(avecRole({ id: 'i', role: '', nom: '' }, ROLE_ARCHITECTE, info)).toMatchObject({ nom: 'Atelier 618 Architectes', ville: 'LANNION' });
+    const archi = avecRole({ id: 'i', role: '', nom: '' }, ROLE_ARCHITECTE, info);
+    expect([archi.email, archi.telephone]).toEqual([undefined, undefined]); // propres au contact chantier
     expect(avecRole({ id: 'i', role: '', nom: 'Autre' }, ROLE_ARCHITECTE, info).nom).toBe('Autre');
   });
   it('retire les fiches vides et garde un lot sans entreprise', () => {
