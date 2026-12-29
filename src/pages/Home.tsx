@@ -10,7 +10,9 @@ import { Modal, Progress, toast, useToday } from '../components/ui';
 import { IconPlus, IconTrash } from '../components/Icons';
 import { SyncPill } from '../components/SyncPill';
 import { Logo } from '../components/Logo';
-import { EncartChantier, EncartsProjet, supprimerProjet } from './ProjectInfo';
+import { EncartsProjet, supprimerProjet } from './ProjectInfo';
+import { EncartEntreprises, EncartIntervenants } from '../components/IntervenantsEditor';
+import { sansFichesVides } from '../lib/intervenants';
 import type { ProjectInfo } from '../types';
 
 
@@ -122,7 +124,7 @@ function NewProject({ numero, onClose }: { numero: number; onClose: () => void }
   const [etape, setEtape] = useState<1 | 2>(1);
   const [modele, setModele] = useState(true);
   const submit = async () => {
-    const p = newProject({ ...info, nom: info.nom.trim() || 'Sans nom' }, modele ? blocsFromModele() : []);
+    const p = newProject({ ...sansFichesVides(info), nom: info.nom.trim() || 'Sans nom' }, modele ? blocsFromModele() : []);
     await store.create(p);
     onClose();
     navigate(`/p/${p.id}`);
@@ -153,7 +155,8 @@ function NewProject({ numero, onClose }: { numero: number; onClose: () => void }
       ) : (
         <div className="stack">
           <div className="encarts">
-            <EncartChantier info={info} onChange={setInfo} creation />
+            <EncartIntervenants info={info} onChange={setInfo} />
+            <EncartEntreprises info={info} onChange={setInfo} />
           </div>
           <label className="check">
             <input type="checkbox" checked={modele} onChange={(e) => setModele(e.target.checked)} />

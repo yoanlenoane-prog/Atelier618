@@ -36,6 +36,7 @@ export function reunionCandidats(p: Project): { nom: string; detail?: string }[]
   if (i.maitreOuvrage) out.push({ nom: i.maitreOuvrage, detail: 'Maître d’ouvrage' });
   if (i.maitreOeuvre) out.push({ nom: i.maitreOeuvre, detail: 'Maître d’œuvre' });
   if (i.client) out.push({ nom: i.client, detail: 'Client' });
+  for (const x of i.intervenants || []) if (x.nom) out.push({ nom: x.nom, detail: x.role || undefined });
   for (const e of i.entreprises) if (e.nom) out.push({ nom: e.nom, detail: e.lot });
   return out.filter((c, k) => out.findIndex((x) => x.nom === c.nom) === k);
 }

@@ -28,11 +28,12 @@ export function Reports({ p }: { p: Project }) {
         concernes: last?.concernes ? [...last.concernes] : [CR_CHANTIER],
         afficherAvancement: last?.afficherAvancement ?? true,
         afficherCoordonnees: last?.afficherCoordonnees ?? true,
+        afficherIntervenants: last?.afficherIntervenants ?? false,
         // Avec l'annuaire, les présents se cochent ; sinon liste libre pré-remplie comme avant
         presents: last?.convoques?.length ? [...last.convoques] : last?.presents ? [...last.presents] : undefined,
         participants: p.info.contacts?.length
           ? ''
-          : last?.participants || [p.info.architecte && `${p.info.architecte} — architecte`, ...p.info.entreprises.map((e) => e.nom)].filter(Boolean).join('\n'),
+          : last?.participants || [p.info.architecte && `${p.info.architecte} — architecte`, ...new Set(p.info.entreprises.map((e) => e.nom))].filter(Boolean).join('\n'),
         inclureGanttEntreprises: last?.inclureGanttEntreprises ?? true,
         rubriques: {},
         observationIds: obsIds,

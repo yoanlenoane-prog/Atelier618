@@ -95,7 +95,8 @@ function FicheDocument({ p, f, auj }: { p: Project; f: FicheEntreprise; auj: str
       <dl className="r-meta">
         <dt>Chantier</dt><dd>{p.info.nom}{p.info.adresse && ` — ${p.info.adresse}`}</dd>
         {f.lot && (<><dt>Corps d’état</dt><dd>{f.lot}</dd></>)}
-        {f.contact && (<><dt>Contact</dt><dd>{f.contact}</dd></>)}
+        {f.adresse && (<><dt>Adresse</dt><dd>{f.adresse}</dd></>)}
+        {(f.contact || f.telephone || f.email) && (<><dt>Contact</dt><dd>{[f.contact, f.telephone, f.email].filter(Boolean).join(' · ')}</dd></>)}
         <dt>Observations ouvertes</dt><dd>{f.ouvertes.length}{f.echues.length > 0 && ` dont ${f.echues.length} avec échéance dépassée`}</dd>
       </dl>
 

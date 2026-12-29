@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Coordonnees, Project, ProjectInfo } from '../types';
 import { useStore } from '../store';
 import { navigate } from '../router';
 import { PROJECT_STATUS } from '../lib/labels';
-import { avecAdresse, champsAdresse, type ChampsAdresse } from '../lib/adresse';
+import { avecAdresse, champsAdresse } from '../lib/adresse';
 import { personneNom } from '../lib/coordonnees';
-import { uid } from '../lib/ids';
+import { sansFichesVides } from '../lib/intervenants';
 import { folderLink } from '../lib/drive';
 import { toast } from '../components/ui';
 import { FileImage } from '../components/FileImage';
+import { Champ, ChampsRueVille, ChampsTelMail, Encart } from '../components/Encarts';
+import { EncartEntreprises, EncartIntervenants } from '../components/IntervenantsEditor';
 import { ContactsEditor } from '../components/Contacts';
 import { compressPhoto, storeLocal } from '../lib/files';
 import { IconExternal, IconPlus, IconTrash } from '../components/Icons';
@@ -23,45 +25,6 @@ export async function supprimerProjet(store: ReturnType<typeof useStore>, p: Pro
 }
 
 type FormProps = { info: ProjectInfo; onChange: (i: ProjectInfo) => void };
-
-function Champ({ label, value, onChange, full, ...input }: { label: string; value?: string; onChange: (v: string) => void; full?: boolean } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'>) {
-  return (
-    <label className={'f' + (full ? ' full' : '')}>
-      {label}
-      <input type="text" {...input} value={value || ''} onChange={(e) => onChange(e.target.value)} />
-    </label>
-  );
-}
-
-function ChampsRueVille({ rue, codePostal, ville, onChange }: Partial<ChampsAdresse> & { onChange: (m: Partial<ChampsAdresse>) => void }) {
-  return (
-    <>
-      <Champ label="Rue" full value={rue} onChange={(v) => onChange({ rue: v })} />
-      <div className="full cp-ville">
-        <Champ label="Code postal" inputMode="numeric" value={codePostal} onChange={(v) => onChange({ codePostal: v })} />
-        <Champ label="Ville" value={ville} onChange={(v) => onChange({ ville: v })} />
-      </div>
-    </>
-  );
-}
-
-function ChampsTelMail({ telephone, email, onChange }: Coordonnees & { onChange: (m: Partial<Coordonnees>) => void }) {
-  return (
-    <div className="full paire">
-      <Champ label="Téléphone" type="tel" value={telephone} onChange={(v) => onChange({ telephone: v })} />
-      <Champ label="Mail" type="email" value={email} onChange={(v) => onChange({ email: v })} />
-    </div>
-  );
-}
-
-function Encart({ titre, children }: { titre: string; children: ReactNode }) {
-  return (
-    <section className="encart" aria-label={titre}>
-      <h3>{titre}</h3>
-      <div className="form-grid">{children}</div>
-    </section>
-  );
-}
 
 /** Encarts « Projet », « Maîtrise d'ouvrage » et « Architecte ». Aucun champ n'est obligatoire. */
 export function EncartsProjet({ info, onChange, creation }: FormProps & { creation?: boolean }) {
@@ -95,7 +58,7 @@ export function EncartsProjet({ info, onChange, creation }: FormProps & { creati
 }
 
 /** Encart « Chantier » : maître d'œuvre, dates, statut. */
-export function EncartChantier({ info, onChange, creation }: FormProps & { creation?: boolean }) {
+export function EncartChantier({ info, onChange }: FormProps) {
   const set = <K extends keyof ProjectInfo>(k: K, v: ProjectInfo[K]) => onChange({ ...info, [k]: v });
   return (
     <Encart titre="Chantier">
@@ -115,13 +78,11 @@ export function EncartChantier({ info, onChange, creation }: FormProps & { creat
         <input type="number" min={1} value={info.numero} onChange={(e) => set('numero', Math.max(1, Number(e.target.value) || 1))} />
       </label>
       {/* Ancien champ « Client » (remplacé par la maîtrise d'ouvrage) : visible seulement s'il était rempli. */}
-      {!creation && info.client && <Champ label="Client" value={info.client} onChange={(v) => set('client', v)} />}
-      {!creation && (
-        <label className="f full">
-          Description
-          <textarea value={info.description} onChange={(e) => set('description', e.target.value)} />
-        </label>
-      )}
+      {info.client && <Champ label="Client" value={info.client} onChange={(v) => set('client', v)} />}
+      <label className="f full">
+        Description
+        <textarea value={info.description} onChange={(e) => set('description', e.target.value)} />
+      </label>
     </Encart>
   );
 }
@@ -145,15 +106,15 @@ export function ProjectInfoPage({ p }: { p: Project }) {
   const dirty = JSON.stringify(info) !== JSON.stringify(p.info);
 
   const save = async () => {
+    const propre = sansFichesVides(info);
+    setInfo(propre);
     await store.update(p.id, (d) => {
-      d.info = info;
+      d.info = propre;
     });
     toast('Informations enregistrées');
   };
 
   const imgInput = useRef<HTMLInputElement>(null);
-  const ent = info.entreprises;
-  const setEnt = (list: ProjectInfo['entreprises']) => setInfo({ ...info, entreprises: list });
 
   return (
     <div className="stack lg">
@@ -162,37 +123,8 @@ export function ProjectInfoPage({ p }: { p: Project }) {
         <div className="encarts">
           <EncartsProjet info={info} onChange={setInfo} />
           <EncartChantier info={info} onChange={setInfo} />
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="row between">
-          <h2>Entreprises</h2>
-          <button className="btn ghost sm" onClick={() => setEnt([...ent, { id: uid('e'), nom: '' }])}>
-            <IconPlus /> Ajouter
-          </button>
-        </div>
-        {ent.length === 0 && <p className="muted small">Aucune entreprise. Ajoutez les entreprises intervenant sur le chantier.</p>}
-        <div className="stack">
-          {ent.map((e, i) => (
-            <div key={e.id} className="row wrap" style={{ alignItems: 'flex-end' }}>
-              <label className="f grow" style={{ minWidth: 160 }}>
-                Entreprise
-                <input type="text" value={e.nom} onChange={(ev) => setEnt(ent.map((x, j) => (j === i ? { ...x, nom: ev.target.value } : x)))} />
-              </label>
-              <label className="f grow" style={{ minWidth: 140 }}>
-                Corps d’état
-                <input type="text" value={e.lot || ''} onChange={(ev) => setEnt(ent.map((x, j) => (j === i ? { ...x, lot: ev.target.value } : x)))} />
-              </label>
-              <label className="f grow" style={{ minWidth: 140 }}>
-                Contact
-                <input type="text" value={e.contact || ''} onChange={(ev) => setEnt(ent.map((x, j) => (j === i ? { ...x, contact: ev.target.value } : x)))} />
-              </label>
-              <button className="btn danger sm icon" aria-label="Retirer" onClick={() => setEnt(ent.filter((_, j) => j !== i))}>
-                <IconTrash />
-              </button>
-            </div>
-          ))}
+          <EncartIntervenants info={info} onChange={setInfo} />
+          <EncartEntreprises info={info} onChange={setInfo} />
         </div>
       </div>
 

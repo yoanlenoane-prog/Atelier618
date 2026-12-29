@@ -1,3 +1,4 @@
+import { adresseDe, libelleLot, maitreOeuvre } from '../lib/intervenants';
 import { lignesArchitecte, lignesMaitreOuvrage } from '../lib/coordonnees';
 import type { CompteRendu, Contact, Observation, Project } from '../types';
 import { fmt, fmtLong } from '../lib/dates';
@@ -69,6 +70,32 @@ function ContactsTable({ list }: { list: Contact[] }) {
   );
 }
 
+/** Intervenants et entreprises du projet, avec leurs coordonnées. */
+function TableIntervenants({ p }: { p: Project }) {
+  const intervenants = (p.info.intervenants || []).map((i) => ({ ...i, qualite: i.role }));
+  const entreprises = [...p.info.entreprises].sort((a, b) => (a.numeroLot ?? 99) - (b.numeroLot ?? 99)).map((e) => ({ ...e, qualite: libelleLot(e) }));
+  const table = (titre: string, colonne: string, liste: typeof intervenants | typeof entreprises) => liste.length > 0 && (
+    <>
+      <h2>{titre}</h2>
+      <table>
+        <thead><tr><th>{colonne}</th><th>Nom et adresse</th><th>Contact chantier</th><th>Téléphone</th><th>E-mail</th></tr></thead>
+        <tbody>
+          {liste.map((x) => (
+            <tr key={x.id}>
+              <td>{x.qualite || '—'}</td>
+              <td>{x.nom || '—'}{adresseDe(x) && <div style={{ color: '#777' }}>{adresseDe(x)}</div>}</td>
+              <td>{x.contact || '—'}</td>
+              <td className="nowrap">{x.telephone || '—'}</td>
+              <td style={{ wordBreak: 'break-all' }}>{x.email || '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+  return <>{table('Intervenants', 'Intervenant', intervenants)}{table('Entreprises', 'Lot', entreprises)}</>;
+}
+
 export function ReportDocument({ p, cr, auj }: { p: Project; cr: CompteRendu; auj: string }) {
   const obs = cr.observationIds.map((id) => p.observations.find((o) => o.id === id)).filter((o): o is Observation => !!o).sort((a, b) => a.numero - b.numero);
   const retards = sousBlocsEnRetard(p, cr.date <= auj ? cr.date : auj);
@@ -112,7 +139,7 @@ export function ReportDocument({ p, cr, auj }: { p: Project; cr: CompteRendu; au
         {p.info.adresse && (<><dt>Adresse</dt><dd>{p.info.adresse}</dd></>)}
         {mo && (<><dt>Maître d’ouvrage</dt><dd>{mo}</dd></>)}
         {archi && (<><dt>Architecte</dt><dd>{archi}</dd></>)}
-        {p.info.maitreOeuvre && (<><dt>Maître d’œuvre</dt><dd>{p.info.maitreOeuvre}</dd></>)}
+        {maitreOeuvre(p.info) && (<><dt>Maître d’œuvre</dt><dd>{maitreOeuvre(p.info)}</dd></>)}
         <dt>Objet</dt><dd>{REPORT_TYPE_LABEL[cr.type || 'avancement']}</dd>
         {concernes && (<><dt>Concerne</dt><dd>{concernes}</dd></>)}
         {participants.length > 0 && (<><dt>{presents.length ? 'Autres participants' : 'Participants'}</dt><dd style={{ whiteSpace: 'pre-line' }}>{participants.join('\n')}</dd></>)}
@@ -128,6 +155,8 @@ export function ReportDocument({ p, cr, auj }: { p: Project; cr: CompteRendu; au
         </div>
       )}
       </div>
+
+      {cr.afficherIntervenants && <TableIntervenants p={p} />}
 
       {presents.length > 0 && (
         <>
